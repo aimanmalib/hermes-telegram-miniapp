@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Tested with NousResearch/hermes-agent v0.23.5: the contract job now installs v0.23.5 as well and passes on all
+  four releases.
+
 ## [0.7.1] - 2026-11-24
 
 ### Changed

@@ -14,7 +14,7 @@ All notable changes to this project are documented here. The format follows
   instead. `/usage` returns the split as a new `by_model` field (existing fields are unchanged); models past the
   `models` limit (default 5, at most 20) are folded into one row so the rows add up to the window totals, and
   sessions without a model are counted under `model: null`. The number of rows the app asks for is set in
-  `web/src/config.json`. Inspired by the per-model cost views in joeynyc/hermes-hudui and awizemann/scarf.
+  `web/src/config.json`. Inspired by joeynyc/hermes-hudui and awizemann/scarf, which both show cost per model.
 
 ### Changed
 

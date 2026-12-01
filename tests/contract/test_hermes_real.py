@@ -307,6 +307,15 @@ def test_sessions(hermes):
     assert isinstance(r.json()["sessions"], list)
 
 
+def test_usage_splits_spend_by_model(hermes):
+    r = hermes.client.get(f"{PREFIX}/usage", params={"window": "all"}, headers=_auth(hermes))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert isinstance(body["by_model"], list)
+    assert sum(m["session_count"] for m in body["by_model"]) == body["session_count"]
+    assert sum(m["total_tokens"] for m in body["by_model"]) == body["total_tokens"]
+
+
 def test_cron_create_then_list(hermes):
     headers = _auth(hermes)
     r = hermes.client.post(

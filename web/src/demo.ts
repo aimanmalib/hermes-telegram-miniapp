@@ -3,7 +3,9 @@
  * from a Hermes server. Loaded only when demo-gate.ts enables demo mode.
  */
 
+import CONFIG from "./config.json";
 import { ApiError } from "./errors";
+import { groupByModel } from "./models";
 import type {
   AlertsStatus,
   CronJob,
@@ -109,6 +111,7 @@ function usage(window: UsageWindow): UsageSummary {
     estimated_cost_usd: Math.round(sum((s) => s.estimated_cost_usd) * 100) / 100,
     message_count: sum((s) => s.message_count ?? 0),
     top_sessions: top,
+    by_model: groupByModel(rows, CONFIG.usageByModel.rows),
     as_of: now(),
   };
 }

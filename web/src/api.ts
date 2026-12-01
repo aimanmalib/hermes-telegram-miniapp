@@ -351,6 +351,17 @@ export interface UsageTopSession {
   last_active: number | null;
 }
 
+/** One row of the per-model split; `other` > 0 marks the row folding that many smaller models. */
+export interface UsageModelRow {
+  model: string | null;
+  session_count: number;
+  input_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
+  estimated_cost_usd: number;
+  other: number;
+}
+
 export interface UsageSummary {
   window: UsageWindow;
   session_count: number;
@@ -360,11 +371,13 @@ export interface UsageSummary {
   estimated_cost_usd: number;
   message_count: number;
   top_sessions: UsageTopSession[];
+  /** Absent on plugin versions before the per-model split. */
+  by_model?: UsageModelRow[];
   as_of: number;
 }
 
-export const getUsage = (window: UsageWindow = "today", top = 5) =>
-  api<UsageSummary>(`/usage?window=${window}&top=${top}`);
+export const getUsage = (window: UsageWindow = "today", top = 5, models = 5) =>
+  api<UsageSummary>(`/usage?window=${window}&top=${top}&models=${models}`);
 
 // ---- Skills + memory ----------------------------------------------------
 

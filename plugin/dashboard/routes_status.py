@@ -73,6 +73,11 @@ async def status_endpoint():
 # ---------------------------------------------------------------------------
 # Usage / cost aggregation — totals + top-cost sessions, filtered by window.
 # ---------------------------------------------------------------------------
+# Rows in the per-model breakdown: default, and the most a caller may ask for.
+USAGE_MODELS_DEFAULT = 5
+USAGE_MODELS_MAX = 20
+
+
 def _now() -> float:
     return time.time()
 
@@ -96,12 +101,59 @@ def _window_start(window: str) -> float:
     return 0.0
 
 
+def _rank_key(s: Dict[str, Any]) -> float:
+    """Cost first; total tokens when cost is 0/unknown, so free-tier providers still rank."""
+    c = float(s.get("estimated_cost_usd") or 0)
+    if c > 0:
+        return c
+    return float((s.get("input_tokens") or 0) + (s.get("output_tokens") or 0)) / 1e9
+
+
+def _model_name(s: Dict[str, Any]) -> Any:
+    name = s.get("model")
+    return (name.strip() or None) if isinstance(name, str) else None
+
+
+def _by_model(sessions: List[Dict[str, Any]], limit: int) -> List[Dict[str, Any]]:
+    """Sessions summed per model, ranked like top_sessions; the rest folded into one ``other`` row.
+
+    Every session lands in exactly one row, so the rows add up to the /usage totals.
+    A session without a model is counted under ``model: null``.
+    """
+    groups: Dict[Any, Dict[str, Any]] = {}
+    for s in sessions:
+        name = _model_name(s)
+        g = groups.setdefault(name, {"model": name, "session_count": 0, "input_tokens": 0,
+                                     "output_tokens": 0, "estimated_cost_usd": 0.0})
+        g["session_count"] += 1
+        g["input_tokens"] += int(s.get("input_tokens") or 0)
+        g["output_tokens"] += int(s.get("output_tokens") or 0)
+        g["estimated_cost_usd"] += float(s.get("estimated_cost_usd") or 0)
+    ranked = sorted(groups.values(), key=lambda g: (-_rank_key(g), g["model"] or ""))
+    shown, rest = ranked[:limit], ranked[limit:]
+    if rest:
+        shown.append({
+            "model": None,
+            "session_count": sum(g["session_count"] for g in rest),
+            "input_tokens": sum(g["input_tokens"] for g in rest),
+            "output_tokens": sum(g["output_tokens"] for g in rest),
+            "estimated_cost_usd": sum(g["estimated_cost_usd"] for g in rest),
+            "other": len(rest),
+        })
+    return [
+        {**g, "total_tokens": g["input_tokens"] + g["output_tokens"],
+         "estimated_cost_usd": round(g["estimated_cost_usd"], 4), "other": g.get("other", 0)}
+        for g in shown
+    ]
+
+
 @router.get("/usage")
-async def usage_summary(window: str = "today", top: int = 5):
+async def usage_summary(window: str = "today", top: int = 5, models: int = USAGE_MODELS_DEFAULT):
     """Sum tokens + cost across sessions started inside the chosen window.
 
     window : today (00:00 local) | week (last 7d) | month (last 30d) | all
     top    : number of expensive sessions to surface (capped 1..20)
+    models : rows in the per-model breakdown before the rest is folded into one (capped 1..USAGE_MODELS_MAX)
     """
     if window not in ("today", "week", "month", "all"):
         raise HTTPException(
@@ -109,6 +161,7 @@ async def usage_summary(window: str = "today", top: int = 5):
             detail="window must be today | week | month | all",
         )
     top = max(1, min(20, int(top)))
+    models = max(1, min(USAGE_MODELS_MAX, int(models)))
 
     try:
         # Pull a generous slice — ordered by recency. For 'all' grab a hard
@@ -138,14 +191,6 @@ async def usage_summary(window: str = "today", top: int = 5):
     total_cost = sum(float(s.get("estimated_cost_usd") or 0) for s in in_window)
     total_messages = sum(int(s.get("message_count") or 0) for s in in_window)
 
-    # Top by cost (fall back to total tokens when cost is 0/unknown so the
-    # widget still ranks something useful for free-tier providers).
-    def _rank_key(s: Dict[str, Any]) -> float:
-        c = float(s.get("estimated_cost_usd") or 0)
-        if c > 0:
-            return c
-        return float((s.get("input_tokens") or 0) + (s.get("output_tokens") or 0)) / 1e9
-
     top_rows = sorted(in_window, key=_rank_key, reverse=True)[:top]
     top_slim = [
         {
@@ -171,5 +216,6 @@ async def usage_summary(window: str = "today", top: int = 5):
         "estimated_cost_usd": round(total_cost, 4),
         "message_count": total_messages,
         "top_sessions": top_slim,
+        "by_model": _by_model(in_window, models),
         "as_of": _now(),
     }

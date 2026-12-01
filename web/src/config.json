@@ -8,6 +8,9 @@
     "sessionLimit": 200,
     "refreshSec": 60
   },
+  "usageByModel": {
+    "rows": 5
+  },
   "ask": {
     "pollSec": 3,
     "slowSec": 45,

@@ -40,7 +40,7 @@ Built for the Hermes Agent Plugin Hackathon by Nous Research, November 2026. [Wa
 
 ## Features
 
-- **Status**: CPU, memory, disk, load and uptime; session and cron counts; token and cost totals for today, 7 days, 30 days or all time, with the most expensive sessions.
+- **Status**: CPU, memory, disk, load and uptime; session and cron counts; token and cost totals for today, 7 days, 30 days or all time, split by model (cost share per model, or tokens when nothing is billed), with the most expensive sessions.
 - **Push alerts** (configured from the Status tab): a Telegram DM to the first admin when a cron run fails, when `errors.log` gets new errors (throttled, off by default) or when the day's estimated spend crosses a threshold.
 - **Sessions**: recent sessions with source, message count, tokens and cost; open one to read its messages.
 - **Cron**: create, edit, pause, resume, run now and delete agent cron jobs. Failed last runs are flagged. On Hermes v0.23.0 or later, stop a job that is running and choose per job whether missed runs are caught up ("Run missed jobs").
@@ -238,7 +238,7 @@ All under `/api/plugins/telegram-app/`.
 | GET | `/health` | session | Liveness, plugin and Hermes versions, login path (`auth_mode`), optional Hermes features (`capabilities`) |
 | POST | `/auth/verify` | initData bearer | Verify initData (Hermes token seam, then the route again), return the session token |
 | GET | `/status` | session | System gauges, session and cron counts |
-| GET | `/usage?window=today\|week\|month\|all` | session | Token and cost totals, top sessions |
+| GET | `/usage?window=today\|week\|month\|all&top=N&models=N` | session | Token and cost totals, top sessions, and `by_model`: the same totals per model, largest first, the rest folded into one row |
 | GET | `/sessions?limit=N` | session | Recent sessions |
 | GET | `/sessions/{id}/messages` | session | Messages of one session (trimmed for phones) |
 | GET, POST | `/cron` | session | List jobs (each with `running`), create an agent job (optional `catch_up`) |
@@ -289,7 +289,7 @@ di dalam Telegram melalui butang menu bot anda. Ia dihantar sebagai **plugin das
 
 **Ciri utama:**
 - **Status:** CPU, memori, cakera, beban dan masa hidup pelayan; bilangan sesi dan cron; jumlah token dan kos untuk hari ini, 7 hari,
-  30 hari atau semua, berserta sesi paling mahal.
+  30 hari atau semua, dipecah ikut model (bahagian kos setiap model), berserta sesi paling mahal.
 - **Amaran tolak:** DM Telegram bila larian cron gagal, bila `errors.log` ada ralat baharu (dihadkan, mati secara lalai) atau bila
   anggaran belanja hari itu melepasi had.
 - **Sesi, Cron, Log, Otak:** baca sesi dan mesejnya; cipta, sunting, jeda, sambung, jalankan sekarang dan padam kerja cron ejen

@@ -23,6 +23,8 @@ import { fmtNumber, t } from "../i18n";
 import { errorText } from "../errors";
 import { gaugeLevel } from "../spend";
 import { SpendTrend } from "./SpendTrend";
+import { ModelSpend } from "./ModelSpend";
+import CONFIG from "../config.json";
 import "../status.css";
 
 const WINDOWS: UsageWindow[] = ["today", "week", "month", "all"];
@@ -62,7 +64,7 @@ export function StatusTab({
     let cancelled = false;
     const tick = async () => {
       try {
-        const u = await getUsage(window, 5);
+        const u = await getUsage(window, 5, CONFIG.usageByModel.rows);
         if (!cancelled) setUsage(u);
       } catch (e) {
         if (!cancelled) setUsageError(errorText(e));
@@ -181,6 +183,8 @@ export function StatusTab({
           </div>
 
           <SpendTrend />
+
+          <ModelSpend rows={usage.by_model ?? []} />
 
           {usage.top_sessions.length > 0 && (
             <>

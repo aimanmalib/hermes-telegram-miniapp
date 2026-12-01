@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-01
+
+### Added
+
+- **Spend by model.** The Usage card on the Status tab now lists the models used in the chosen window, largest
+  first, with each model's cost, share of the total and session count. When nothing was billed it ranks by tokens
+  instead. `/usage` returns the split as a new `by_model` field (existing fields are unchanged); models past the
+  `models` limit (default 5, at most 20) are folded into one row so the rows add up to the window totals, and
+  sessions without a model are counted under `model: null`. The number of rows the app asks for is set in
+  `web/src/config.json`. Inspired by the per-model cost views in joeynyc/hermes-hudui and awizemann/scarf.
+
 ### Changed
 
 - Tested with NousResearch/hermes-agent v0.23.5: the contract job now installs v0.23.5 as well and passes on all

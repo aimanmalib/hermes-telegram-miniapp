@@ -14,9 +14,9 @@ OUT = Path(sys.argv[2]); OUT.mkdir(parents=True, exist_ok=True)
 only = set(sys.argv[3].split(",")) if len(sys.argv) > 3 else None
 # Tabs in tab-bar order. Buttons are clicked by position, so the labels may be in any language.
 TABS = ["status", "sessions", "cron", "logs", "brain", "ask"]
-# (theme, lang, tabs to capture, file suffix). The Malay pass shows one tab to document the translation.
+# (theme, lang, tabs to capture, file suffix). The Malay and Russian passes show one tab each to document the translation.
 PASSES = [("light", "en", TABS + ["usage"], ""), ("dark", "en", TABS + ["usage"], ""),
-          ("light", "ms", ["cron"], "-ms")]
+          ("light", "ms", ["cron"], "-ms"), ("light", "ru", ["sessions"], "-ru")]
 external, problems = [], []
 
 

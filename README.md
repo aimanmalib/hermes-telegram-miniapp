@@ -36,7 +36,7 @@ Built for the Hermes Agent Plugin Hackathon by Nous Research, November 2026. [Wa
   </tr>
 </table>
 
-<sub>Screenshots use the built-in <a href="#demo-mode">demo mode</a> (sample data, iPhone 13 in WebKit, Telegram-style day and night palettes). More in <a href="https://github.com/aimanmalib/hermes-telegram-miniapp/tree/main/docs/screenshots/">docs/screenshots</a>, including the <a href="https://github.com/aimanmalib/hermes-telegram-miniapp/blob/main/docs/screenshots/cron-ms-light.png">Malay UI</a>.</sub>
+<sub>Screenshots use the built-in <a href="#demo-mode">demo mode</a> (sample data, iPhone 13 in WebKit, Telegram-style day and night palettes). More in <a href="https://github.com/aimanmalib/hermes-telegram-miniapp/tree/main/docs/screenshots/">docs/screenshots</a>, including the <a href="https://github.com/aimanmalib/hermes-telegram-miniapp/blob/main/docs/screenshots/cron-ms-light.png">Malay UI</a> and the <a href="https://github.com/aimanmalib/hermes-telegram-miniapp/blob/main/docs/screenshots/sessions-ru-light.png">Russian UI</a>.</sub>
 
 ## Features
 
@@ -47,7 +47,7 @@ Built for the Hermes Agent Plugin Hackathon by Nous Research, November 2026. [Wa
 - **Logs**: tail `agent.log`, `errors.log` or `gateway.log`, filtered by level, with live refresh.
 - **Brain**: search installed skills and read `SKILL.md`, read the agent's `MEMORY.md` and `USER.md`.
 - **Ask Hermes**: type a question or tap a saved preset. Hermes runs it once as an agent cron job and sends the answer to your Telegram chat, while the tab shows it queued, answering and sent. See [decision 0008](docs/decisions/0008-ask-hermes.md).
-- **English and Malay.** The app uses your Telegram language when it is Malay and English otherwise; an EN | BM switch at the bottom of the Status tab overrides it. Adding a language is one JSON file in `web/src/i18n/`.
+- **English, Malay and Russian.** The app uses your Telegram language when it is Malay or Russian and English otherwise; an EN | BM | RU switch at the bottom of the Status tab overrides it. Adding a language is one JSON file in `web/src/i18n/`.
 - Follows your Telegram light or dark theme, uses Telegram haptics.
 
 ## How it works
@@ -296,7 +296,7 @@ di dalam Telegram melalui butang menu bot anda. Ia dihantar sebagai **plugin das
   (henti larian dan pilihan "Run missed jobs" pada Hermes v0.23.0 ke atas); ekor `agent.log`, `errors.log` dan `gateway.log`;
   cari kemahiran dan baca `SKILL.md`, `MEMORY.md` serta `USER.md`.
 - **Tanya Hermes:** taip soalan; Hermes menjalankannya sekali sebagai kerja cron dan menghantar jawapan ke sembang Telegram anda.
-- **Bahasa Inggeris dan Melayu**, ikut bahasa Telegram anda, dengan suis EN | BM. Tema cerah atau gelap ikut Telegram.
+- **Bahasa Inggeris, Melayu dan Rusia**, ikut bahasa Telegram anda, dengan suis EN | BM | RU. Tema cerah atau gelap ikut Telegram.
 
 **Keselamatan.** Log masuk menyemak tandatangan HMAC-SHA256 `initData` dengan token bot (sandaran Ed25519 dengan kunci awam
 Telegram), had umur `auth_date` (lalai 1 jam) dan senarai admin milik plugin yang gagal-tertutup: hanya `TELEGRAM_OWNER_ID` dan tetapan `admins` plugin boleh log masuk;

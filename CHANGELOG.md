@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Russian.** The app speaks Russian when Telegram does; the language switch gains RU. Language files may now add
+  the plural forms their grammar needs (`.few`, `.many`) next to `.one` / `.other`, so counts read naturally
+  ("2 сессии", "5 сессий").
+
 ## [0.8.0] - 2026-12-01
 
 ### Added

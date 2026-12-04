@@ -9,8 +9,23 @@ describe("language files", () => {
   const [base, ...others] = LANGS;
   const baseDict = DICTS[base] as Dict;
 
-  it.each(others)("%s has exactly the same keys as the base language", (lang) => {
-    expect(Object.keys(DICTS[lang]).sort()).toEqual(Object.keys(baseDict).sort());
+  // A language may add the plural forms its grammar needs ("few", "many"…) next to a base plural key.
+  const PLURAL_FORMS = ["zero", "two", "few", "many"];
+  const isExtraPluralForm = (key: string) => {
+    const dot = key.lastIndexOf(".");
+    return PLURAL_FORMS.includes(key.slice(dot + 1)) && `${key.slice(0, dot)}.other` in baseDict;
+  };
+
+  it.each(others)("%s has the same keys as the base language, plus plural forms", (lang) => {
+    const keys = Object.keys(DICTS[lang]);
+    expect(keys.filter((k) => !isExtraPluralForm(k)).sort()).toEqual(Object.keys(baseDict).sort());
+  });
+
+  it.each(others)("%s extra plural forms keep the placeholders of their key", (lang) => {
+    const dict = DICTS[lang] as Dict;
+    const diff = Object.keys(dict).filter(isExtraPluralForm)
+      .filter((k) => placeholders(dict[k]).join() !== placeholders(baseDict[`${k.slice(0, k.lastIndexOf("."))}.other`]).join());
+    expect(diff).toEqual([]);
   });
 
   it.each(LANGS)("%s has no empty strings", (lang) => {
@@ -59,6 +74,7 @@ describe("picking the language", () => {
 
   it("maps BCP-47 codes to a supported language", () => {
     expect(langFromCode("MS_my")).toBe("ms");
+    expect(langFromCode("ru-RU")).toBe("ru");
     expect(langFromCode("fr")).toBeNull();
     expect(langFromCode("")).toBeNull();
   });
@@ -135,5 +151,13 @@ describe("keys built at run time", () => {
     expect(lengths[0]).toBeGreaterThan(0);
     expect(new Set(lengths).size).toBe(1);
     expect(tList("no.such.list")).toEqual([]);
+  });
+});
+
+describe("Russian plurals", () => {
+  it.each([
+    [1, "1 сессия"], [2, "2 сессии"], [5, "5 сессий"], [11, "11 сессий"], [21, "21 сессия"], [24, "24 сессии"], [0, "0 сессий"],
+  ])("%i → %s", (count, text) => {
+    expect(t("status.sessionCount", { count }, "ru")).toBe(text);
   });
 });

@@ -1,7 +1,7 @@
 /**
  * Tiny i18n: one flat JSON file per language, `t(key, vars)` with `{name}`
- * placeholders and `.one` / `.other` plural keys picked by Intl.PluralRules.
- * No package (a 2-language UI does not need i18next on a public repo).
+ * placeholders and plural keys picked by Intl.PluralRules: `.one` / `.other` everywhere, plus the forms a
+ * language needs (Russian adds `.few` / `.many`). No package (a small UI does not need i18next on a public repo).
  *
  * Language choice: saved choice → Telegram `language_code` → English.
  * Adding a language = one JSON file + one entry in DICTS.
@@ -9,10 +9,11 @@
 
 import en from "./en.json";
 import ms from "./ms.json";
+import ru from "./ru.json";
 
 export type Dict = Record<string, string>;
 
-export const DICTS = { en, ms } satisfies Record<string, Dict>;
+export const DICTS = { en, ms, ru } satisfies Record<string, Dict>;
 export type Lang = keyof typeof DICTS;
 export const LANGS = Object.keys(DICTS) as Lang[];
 export const DEFAULT_LANG: Lang = "en";
@@ -90,7 +91,7 @@ function lookup(lang: Lang, key: string): string | undefined {
   return (DICTS[lang] as Dict)[key] ?? (DICTS[DEFAULT_LANG] as Dict)[key];
 }
 
-/** Translate `key`; a numeric `count` var selects `key.one` / `key.other`. */
+/** Translate `key`; a numeric `count` var selects the plural form (`key.one`, `key.few`, … falling back to `key.other`). */
 export function t(key: string, vars?: Vars, lang: Lang = current): string {
   let text: string | undefined;
   if (typeof vars?.count === "number") {

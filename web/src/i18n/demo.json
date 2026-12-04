@@ -6,5 +6,9 @@
   "ms": {
     "pill": "Data contoh",
     "detail": "Data contoh · tidak disambung ke Hermes"
+  },
+  "ru": {
+    "pill": "Пример данных",
+    "detail": "Пример данных · не подключено к Hermes"
   }
 }
